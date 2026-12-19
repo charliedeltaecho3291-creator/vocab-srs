@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f4f1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="単語帳">
+<title>単語帳 SRS</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="views">
+  <!-- 今日 -->
+  <section id="v-today" class="view">
+    <h1 class="title">今日の学習</h1>
+    <div class="banner" id="backupBanner" hidden>
+      <div>しばらくバックアップしていません。端末のデータが消えても戻せるよう、ファイルに保存しておきましょう。</div>
+      <button class="btn primary" id="backupNow">今すぐバックアップ</button>
+    </div>
+    <div class="welcome" id="welcome" hidden>
+      <p class="wlead">英単語を、忘れかけたころにもう一度出して覚えるアプリです。</p>
+      <ol class="steps">
+        <li><b>単語を入れる</b><span>「追加」に英単語を入れると、意味・定義・例文が自動で入ります。</span></li>
+        <li><b>カードで答える</b><span>答えを見て、覚え具合を4つのボタンから選びます。</span></li>
+        <li><b>毎日すこしだけ</b><span>次に出す日はアプリが決めます。1日1回開けば十分です。</span></li>
+      </ol>
+      <button class="btn primary big" id="welcomeAdd">最初の単語を追加する</button>
+      <p class="note">単語と記録は、この端末の中だけに保存されます。使い方は「設定」でも見られます。</p>
+    </div>
+    <div class="progress" id="progress"></div>
+    <div class="stats">
+      <div class="stat"><span class="num c-new" id="cNew">0</span><span class="lbl">新しい単語</span></div>
+      <div class="stat"><span class="num c-learn" id="cLearn">0</span><span class="lbl">学習中</span></div>
+      <div class="stat"><span class="num c-rev" id="cRev">0</span><span class="lbl">復習</span></div>
+    </div>
+    <button class="btn primary big" id="startBtn">学習をはじめる</button>
+    <p class="note" id="todayNote"></p>
+    <h2 class="sub">この1週間</h2>
+    <p class="streak" id="streak"></p>
+    <div class="week" id="week"></div>
+    <h2 class="sub">これから7日間の復習</h2>
+    <div class="forecast" id="forecast"></div>
+  </section>
+
+  <!-- 追加 -->
+  <section id="v-add" class="view" hidden>
+    <h1 class="title">単語を追加</h1>
+    <form id="lookupForm" class="row" autocomplete="off">
+      <input id="lookupInput" type="text" inputmode="latin" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="英単語を入力（例: resilient）" required>
+      <button class="btn primary" id="lookupBtn">調べる</button>
+    </form>
+    <p class="msg" id="lookupMsg"></p>
+    <div id="preview" hidden></div>
+
+    <details class="bulk">
+      <summary>まとめて追加（1行に1語）</summary>
+      <textarea id="bulkInput" rows="6" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="abandon&#10;benevolent&#10;candid"></textarea>
+      <button class="btn" id="bulkBtn">まとめて調べて追加</button>
+      <p class="msg" id="bulkMsg"></p>
+    </details>
+  </section>
+
+  <!-- 一覧 -->
+  <section id="v-list" class="view" hidden>
+    <h1 class="title">単語一覧 <span class="count" id="listCount"></span></h1>
+    <div class="row">
+      <input id="searchInput" type="search" placeholder="検索（英語・日本語）" autocapitalize="none" autocorrect="off">
+      <select id="sortSel">
+        <option value="due">復習が近い順</option>
+        <option value="new">追加が新しい順</option>
+        <option value="abc">ABC順</option>
+        <option value="lapse">よく忘れる順</option>
+      </select>
+    </div>
+    <ul class="list" id="wordList"></ul>
+  </section>
+
+  <!-- 設定 -->
+  <section id="v-settings" class="view" hidden>
+    <h1 class="title">設定</h1>
+    <div class="card-box">
+      <label class="setrow">1日に覚える新しい単語
+        <input id="setNew" type="number" min="0" max="200" step="1">
+      </label>
+      <label class="setrow">カードを出したら読み上げる
+        <input id="setSpeak" type="checkbox">
+      </label>
+      <label class="setrow">出題の向き
+        <select id="setDir">
+          <option value="en">英語 → 意味</option>
+          <option value="ja">意味 → 英語</option>
+          <option value="mix">混ぜる</option>
+        </select>
+      </label>
+    </div>
+    <h2 class="sub">使い方</h2>
+    <details class="bulk help">
+      <summary>ボタンの選び方・復習のしくみ</summary>
+      <dl class="helpdl">
+        <dt class="c-again">もう一度</dt><dd>思い出せなかった。数分後にまた出ます。</dd>
+        <dt class="c-learn">難しい</dt><dd>なんとか思い出せた。早めにまた出ます。</dd>
+        <dt class="c-rev">普通</dt><dd>思い出せた。迷ったらこれを選びます。</dd>
+        <dt class="c-new">簡単</dt><dd>すぐ分かった。次はだいぶ先になります。</dd>
+      </dl>
+      <p class="note">ボタンの下の数字は、次に出るまでの時間です。正しく答えるほど間隔がのび、忘れると短くなります。まちがえて押したら、左上の ↶ で1つ戻せます。</p>
+      <p class="note">1日の区切りは朝4時です。新しい単語は1日に決めた数まで出ます（上の欄で変えられます）。</p>
+      <p class="note">ホーム画面に置くには、Safari の共有ボタンから「ホーム画面に追加」を選びます。</p>
+    </details>
+    <h2 class="sub">記録</h2>
+    <div class="card-box" id="statBox"></div>
+    <h2 class="sub">バックアップ</h2>
+    <p class="note">データはこの端末の中だけにあります。機種変更や、ブラウザのデータを消したときに備えて、ときどきファイルに書き出してください。iPhone では「書き出す」→「"ファイル"に保存」で iCloud Drive などに保存できます。3日以上バックアップしていないと「今日」の画面でお知らせします。</p>
+    <p class="note" id="lastBackupNote"></p>
+    <div class="row wrap">
+      <button class="btn" id="exportBtn">書き出す（JSON）</button>
+      <label class="btn" for="importFile">読み込む</label>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+    </div>
+    <h2 class="sub">注意</h2>
+    <p class="note">「調べる」で入力した単語と、その定義・例文は、無料の辞書（dictionaryapi.dev）と翻訳（MyMemory）のサイトに送られます。日本語訳は自動翻訳なので、不自然なことがあります。翻訳は1日に使える量に上限があります（目安：1日15語ほど）。人に知られたくない語は入れないでください。</p>
+    <button class="btn danger" id="wipeBtn">すべての単語を消す</button>
+    <p class="note ver" id="verNote"></p>
+  </section>
+</main>
+
+<!-- 学習画面 -->
+<section id="study" hidden>
+  <header class="study-head">
+    <button class="icon-btn" id="studyClose" aria-label="閉じる">✕</button>
+    <div class="study-counts" id="studyCounts"></div>
+    <button class="icon-btn" id="undoBtn" aria-label="元に戻す" disabled>↶</button>
+  </header>
+  <div class="sbar"><i id="sbarFill" style="width:0"></i></div>
+  <div class="card-area" id="cardArea"></div>
+  <footer class="study-foot" id="studyFoot"></footer>
+</section>
+
+<nav class="tabs" id="tabs">
+  <button data-v="today" class="on"><span class="ti">◎</span>今日</button>
+  <button data-v="add"><span class="ti">＋</span>追加</button>
+  <button data-v="list"><span class="ti">≡</span>一覧</button>
+  <button data-v="settings"><span class="ti">⚙</span>設定</button>
+</nav>
+
+<dialog id="editDlg"></dialog>
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

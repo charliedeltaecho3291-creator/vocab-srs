@@ -1,0 +1,11 @@
+# 公開するのはアプリ本体だけ（試作・確認用・メモは含めない）
+/*
+!/.gitignore
+!/index.html
+!/style.css
+!/app.js
+!/sw.js
+!/manifest.webmanifest
+!/icon.svg
+!/icon-180.png
+!/icon-512.png

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#101418"/>
+  <rect x="120" y="150" width="272" height="196" rx="26" fill="#222a33" transform="rotate(-8 256 248)"/>
+  <rect x="120" y="166" width="272" height="196" rx="26" fill="#4fa3ff"/>
+  <text x="256" y="292" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="120" font-weight="700" fill="#06121f">Aa</text>
+  <path d="M168 400 h176" stroke="#3cc48a" stroke-width="18" stroke-linecap="round"/>
+</svg>
